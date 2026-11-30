@@ -1,7 +1,7 @@
 {
-  "name": "backend-sensores-iot",
+  "name": "backend-drones",
   "version": "1.0.0",
-  "description": "Backend de monitoreo de sensores IoT",
+  "description": "Backend de monitoreo de drones y zonas restringidas",
   "main": "index.js",
   "type": "module",
   "scripts": {

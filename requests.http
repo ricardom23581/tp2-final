@@ -1,0 +1,107 @@
+# Endpoints para probar la API REST de drones y zonas.
+@base = http://localhost:3000
+
+### T0 - Health check (200 status ok)
+GET {{base}}/health
+
+### T0b - Zonas configuradas: Z01 a Z04 (200)
+GET {{base}}/zonas
+
+### T1 - Dron nuevo justo sobre el Helipuerto, 45 m < 150 (201 alerta Z01, distanciaGPS 0)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": -34.6037, "longitud": -58.3816, "altura": 45 }
+
+### T2 - Mismo dron, se aleja de todas las zonas: actualiza (200 alerta null)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": -34.62, "longitud": -58.40, "altura": 45 }
+
+### T3 - Dron nuevo a ~55.6 m del Hospital, 90 m < 100 (201 alerta Z02, distanciaGPS 55.6)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN200", "latitud": -34.6065, "longitud": -58.3850, "altura": 90 }
+
+### T4 - Mismo punto, pero altura IGUAL a la máxima del Hospital: 100 no es < 100 (201 alerta null)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN201", "latitud": -34.6065, "longitud": -58.3850, "altura": 100 }
+
+### T5 - Sobre la Central eléctrica, 119.5 m < 120 (201 alerta Z03)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN300", "latitud": -34.6095, "longitud": -58.3920, "altura": 119.5 }
+
+### T6 - A ~111.19 m del Predio de seguridad, 50 m < 80 (201 alerta Z04, distanciaGPS 111.19)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN400", "latitud": -34.5992, "longitud": -58.3731, "altura": 50 }
+
+### T7 - A ~122.3 m del Predio: más de 120 m, no alerta (201 alerta null)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN401", "latitud": -34.5993, "longitud": -58.3731, "altura": 50 }
+
+### T8 - id en minúsculas = mismo dron DRN105, altura 0 sobre el Helipuerto (200 alerta Z01)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "drn105", "latitud": -34.6037, "longitud": -58.3816, "altura": 0 }
+
+### T9 - Listar drones: 6 drones, DRN105 con altura 0 y fechaActualizacion nueva (200)
+GET {{base}}/drones
+
+### T10 - id de 5 caracteres (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN10", "latitud": -34.6, "longitud": -58.3, "altura": 10 }
+
+### T11 - id con guion, no es alfanumérico (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN-05", "latitud": -34.6, "longitud": -58.3, "altura": 10 }
+
+### T12 - latitud como string (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": "-34.6", "longitud": -58.3, "altura": 10 }
+
+### T13 - altura negativa sobre un dron EXISTENTE: no lo modifica (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": -34.6, "longitud": -58.3, "altura": -1 }
+
+### T14 - latitud fuera de rango: 95 (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "latitud": 95, "longitud": -58.3, "altura": 10 }
+
+### T15 - Body vacío (400 guardado false)
+POST {{base}}/drones
+Content-Type: application/json
+
+{}
+
+### T16 - Verificar que T13 no tocó a DRN105: sigue con altura 0 (200)
+GET {{base}}/drones
+
+### T17 - JSON mal formado: lo frena express.json() (400 JSON_INVALIDO)
+POST {{base}}/drones
+Content-Type: application/json
+
+{ "id": "DRN105", "lat
+
+### T18 - Ruta inexistente /dron (404 RUTA_NO_ENCONTRADA)
+GET {{base}}/dron
